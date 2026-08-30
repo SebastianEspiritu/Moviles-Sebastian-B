@@ -30,3 +30,7 @@ fun leerTipoUsuario(scanner: Scanner): String {
         println("Opcion invalida. Escribe 'Alumno' o 'Profesor'.")
     }
 }
+
+fun calcularMultaPorDia(tipoUsuario: String): Double {
+    return if (tipoUsuario.equals("Profesor", ignoreCase = true)) 3.00 else 1.50
+}
