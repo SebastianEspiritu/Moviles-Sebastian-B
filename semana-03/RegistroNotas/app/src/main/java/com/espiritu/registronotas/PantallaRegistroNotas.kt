@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -28,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.util.Locale
+import kotlin.math.roundToInt
 
 data class Curso(val nombre: String, val peso: Double)
 
@@ -46,6 +50,7 @@ fun PantallaRegistroNotas() {
     var nota4 by remember { mutableStateOf(0f) }
     var redondear by remember { mutableStateOf(false) }
     var confirmado by remember { mutableStateOf(false) }
+    var mostrarResultado by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(
@@ -105,7 +110,7 @@ fun PantallaRegistroNotas() {
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
-                onClick = { /* aquí calcularemos en el siguiente bloque */ },
+                onClick = { mostrarResultado = true },
                 enabled = confirmado,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -113,7 +118,75 @@ fun PantallaRegistroNotas() {
             ) {
                 Text("CALCULAR PROMEDIO", fontWeight = FontWeight.Bold)
             }
+            Spacer(modifier = Modifier.height(16.dp))
 
+            if (!mostrarResultado) {
+                Text(
+                    text = "Asigna las notas y confirma para calcular",
+                    color = MaterialTheme.colorScheme.outline,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            } else {
+                val ponderado = nota1 * cursos[0].peso +
+                        nota2 * cursos[1].peso +
+                        nota3 * cursos[2].peso +
+                        nota4 * cursos[3].peso
+
+                val final = if (redondear) ponderado.roundToInt().toDouble() else ponderado
+
+                val observacion = when {
+                    final >= 17 -> "EXCELENTE"
+                    final >= 13 -> "APROBADO"
+                    final >= 10 -> "EN RECUPERACIÓN"
+                    else -> "DESAPROBADO"
+                }
+
+                val colorChip = when {
+                    final >= 17 -> Color(0xFF1B5E20)
+                    final >= 13 -> Color(0xFF4CAF50)
+                    final >= 10 -> Color(0xFFFFA000)
+                    else -> Color(0xFFD32F2F)
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("Promedio ponderado: " + String.format(Locale.US, "%.2f", ponderado))
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Promedio final: " + String.format(Locale.US, "%.2f", final),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        if (redondear) {
+                            Text(
+                                text = "(redondeado)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(colorChip.copy(alpha = 0.15f))
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(text = observacion, color = colorChip, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "✓ Promedio calculado correctamente",
+                    color = Color(0xFF2E7D32),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 }
